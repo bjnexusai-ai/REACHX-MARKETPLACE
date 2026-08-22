@@ -1,6 +1,8 @@
 package com.marketplace.config;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,6 +22,17 @@ public class RedisCacheConfig {
         ObjectMapper mapper = JsonMapper.builder()
                 .findAndAddModules()
                 .build();
+
+        // Without this, cached entries lose type info on write, so on read Jackson
+        // deserializes into a raw LinkedHashMap instead of the target DTO, causing
+        // a ClassCastException the moment a cache hit is returned to the caller.
+        mapper.activateDefaultTyping(
+                BasicPolymorphicTypeValidator.builder()
+                        .allowIfSubType(Object.class)
+                        .build(),
+                ObjectMapper.DefaultTyping.EVERYTHING,
+                JsonTypeInfo.As.PROPERTY);
+
         var serializer = new GenericJackson2JsonRedisSerializer(mapper);
 
         return builder -> builder
