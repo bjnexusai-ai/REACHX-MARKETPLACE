@@ -10,6 +10,7 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     env: {
       VITE_RAZORPAY_KEY_ID: "rzp_test_dummy_key",
+      VITE_API_BASE_URL: "http://localhost:8080/api/v1",
     },
   },
 });
